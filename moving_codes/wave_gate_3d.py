@@ -121,7 +121,7 @@ polozenie_spoczynkowe_stop = np.array([
 # tor pokonywany przez nogi w ukladzie wspolrzednych srodka robota
 h = 4
 r = 3
-ilosc_punktow_na_krzywych = 20
+ilosc_punktow_na_krzywych = 10
 punkty_etap1_ruchu = znajdz_punkty_rowno_odlegle_na_paraboli(r, h / 2, ilosc_punktow_na_krzywych, 10000, 0)
 punkty_etap2_ruchu_y = np.linspace(r * (ilosc_punktow_na_krzywych - 1) / ilosc_punktow_na_krzywych, 0, int(ilosc_punktow_na_krzywych*2.5))
 punkty_etap2_ruchu = [[0, punkty_etap2_ruchu_y[i], 0] for i in range(int(ilosc_punktow_na_krzywych*2.5))]
@@ -145,31 +145,71 @@ tył_4 = fragmenty[3]
 tył_5 = fragmenty[4]
 czesc_z_parabola = fragmenty[5]
 
+
 pierwszy_krok_1_nogi = punkty_etap1_ruchu
-pierwszy_krok_2_nogi = np.linspace(punkty_etap1_ruchu[0], tył_1[-1], ilosc_punktow_na_krzywych)
-pierwszy_krok_3_nogi = np.linspace(punkty_etap1_ruchu[0], tył_2[-1], ilosc_punktow_na_krzywych)
+pierwszy_krok_2_nogi = np.linspace(punkty_etap1_ruchu[0], tył_4[int(ilosc_punktow_na_krzywych/2)], ilosc_punktow_na_krzywych)
+pierwszy_krok_3_nogi = np.linspace(punkty_etap1_ruchu[0], tył_4[int(ilosc_punktow_na_krzywych/2)], ilosc_punktow_na_krzywych)
 pierwszy_krok_4_nogi = np.linspace(punkty_etap1_ruchu[0], tył_3[-1], ilosc_punktow_na_krzywych)
-pierwszy_krok_5_nogi = np.linspace(punkty_etap1_ruchu[0], tył_4[-1], ilosc_punktow_na_krzywych)
-pierwszy_krok_6_nogi = np.linspace(punkty_etap1_ruchu[0], tył_5[-1], ilosc_punktow_na_krzywych)
+pierwszy_krok_5_nogi = np.linspace(punkty_etap1_ruchu[0], tył_3[int(ilosc_punktow_na_krzywych/2)+1], ilosc_punktow_na_krzywych) #minimalna zmiana, żeby się rozmiar ablicy zgadzał
+pierwszy_krok_6_nogi = np.linspace(punkty_etap1_ruchu[0], tył_3[int(ilosc_punktow_na_krzywych/2)+1], ilosc_punktow_na_krzywych) #minimalna zmiana, żeby się rozmiar ablicy zgadzał
 
 #ustawianie nóg w odpowiednich miejscach na pierwszy ruch
 
-cykl_nogi_1 = pierwszy_krok_1_nogi.copy()
-cykl_nogi_2 = pierwszy_krok_2_nogi.copy()
-cykl_nogi_3 = pierwszy_krok_3_nogi.copy()
-cykl_nogi_4 = pierwszy_krok_4_nogi.copy()
-cykl_nogi_5 = pierwszy_krok_5_nogi.copy()
-cykl_nogi_6 = pierwszy_krok_6_nogi.copy()
+drugi_krok_1_nogi = tył_1.copy()
+
+drugi_krok_2_nogi = np.linspace(tył_4[int(ilosc_punktow_na_krzywych/2)], tył_1[0], ilosc_punktow_na_krzywych)
+
+# Obliczanie długości kroku
+r_krok = np.linalg.norm(tył_1[0] - tył_4[int(ilosc_punktow_na_krzywych/2)])  # Długość kroku
+y_krok = np.linspace(0, r_krok, ilosc_punktow_na_krzywych)  # Punkty na osi Y
+
+# Obliczanie współrzędnych Z na podstawie paraboli
+z_krok = funkcja_ruchu_nogi(r_krok, h/2, y_krok)
+
+# Tworzenie nowej tablicy z parabolicznym ruchem
+drugi_krok_2_nogi_parabola = np.array([
+    [0, y_krok[i] + tył_4[int(ilosc_punktow_na_krzywych/2)][1], z_krok[i] + tył_4[int(ilosc_punktow_na_krzywych/2)][2]] for i in range(ilosc_punktow_na_krzywych)
+])
+
+# Upewnij się, że pierwszy i ostatni element są takie same jak w oryginalnej tablicy
+drugi_krok_2_nogi_parabola[0] = drugi_krok_2_nogi[0]
+drugi_krok_2_nogi_parabola[-1] = drugi_krok_2_nogi[-1]
+
+# Zastąp oryginalną tablicę nową tablicą z parabolicznym ruchem
+drugi_krok_2_nogi = drugi_krok_2_nogi_parabola
+
+drugi_krok_3_nogi = np.linspace(tył_4[int(ilosc_punktow_na_krzywych/2)], tył_5[-1], ilosc_punktow_na_krzywych)
+drugi_krok_4_nogi = tył_4.copy()
+drugi_krok_5_nogi = np.linspace(punkty_etap1_ruchu[0], tył_3[-1], ilosc_punktow_na_krzywych)
+drugi_krok_6_nogi = np.linspace(tył_3[int(ilosc_punktow_na_krzywych/2)+1], punkty_etap1_ruchu[0], ilosc_punktow_na_krzywych) #minimalna zmiana, żeby się rozmiar ablicy zgadzał
+
+trzeci_krok_1_nogi = tył_2.copy()
+trzeci_krok_2_nogi = tył_1.copy()
+trzeci_krok_3_nogi = czesc_z_parabola.copy()
+trzeci_krok_4_nogi = tył_5.copy()
+trzeci_krok_5_nogi = tył_4.copy()
+trzeci_krok_6_nogi = np.linspace(punkty_etap1_ruchu[0], tył_3[-1], ilosc_punktow_na_krzywych)
+
+
+
+
+cykl_nogi_1 = np.concatenate([pierwszy_krok_1_nogi, drugi_krok_1_nogi, trzeci_krok_1_nogi])
+cykl_nogi_2 = np.concatenate([pierwszy_krok_2_nogi, drugi_krok_2_nogi, trzeci_krok_2_nogi])
+cykl_nogi_3 = np.concatenate([pierwszy_krok_3_nogi, drugi_krok_3_nogi, trzeci_krok_3_nogi])
+cykl_nogi_4 = np.concatenate([pierwszy_krok_4_nogi, drugi_krok_4_nogi, trzeci_krok_4_nogi])
+cykl_nogi_5 = np.concatenate([pierwszy_krok_5_nogi, drugi_krok_5_nogi, trzeci_krok_5_nogi])
+cykl_nogi_6 = np.concatenate([pierwszy_krok_6_nogi, drugi_krok_6_nogi, trzeci_krok_6_nogi])
+
 
 ilosc_cykli = 10 # jak dlugo pajak idzie
 
 for _ in range(ilosc_cykli):
-    cykl_nogi_1 = np.concatenate([cykl_nogi_1, tył_1, tył_2, tył_3, tył_4, tył_5, czesc_z_parabola])
+    cykl_nogi_1 = np.concatenate([cykl_nogi_1, tył_3, tył_4, tył_5, czesc_z_parabola, tył_1, tył_2])
     cykl_nogi_2 = np.concatenate([cykl_nogi_2, tył_2, tył_3, tył_4, tył_5, czesc_z_parabola, tył_1])
-    cykl_nogi_3 = np.concatenate([cykl_nogi_3, tył_3, tył_4, tył_5, czesc_z_parabola, tył_1, tył_2])
-    cykl_nogi_4 = np.concatenate([cykl_nogi_4, tył_4, tył_5, czesc_z_parabola, tył_1, tył_2, tył_3])
+    cykl_nogi_3 = np.concatenate([cykl_nogi_3, tył_1, tył_2, tył_3, tył_4, tył_5, czesc_z_parabola])
+    cykl_nogi_4 = np.concatenate([cykl_nogi_4, czesc_z_parabola, tył_1, tył_2, tył_3, tył_4, tył_5])
     cykl_nogi_5 = np.concatenate([cykl_nogi_5, tył_5, czesc_z_parabola, tył_1, tył_2, tył_3, tył_4])
-    cykl_nogi_6 = np.concatenate([cykl_nogi_6, czesc_z_parabola, tył_1, tył_2, tył_3, tył_4, tył_5])
+    cykl_nogi_6 = np.concatenate([cykl_nogi_6, tył_4, tył_5, czesc_z_parabola, tył_1, tył_2, tył_3])
 
 # Update the cycle array to use the new unified cycle
 cykle_nog = np.array([
@@ -178,7 +218,7 @@ cykle_nog = np.array([
          cykl_nogi_1[i][1] * np.cos(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_1[i][2]]
         for i in range(len(cykl_nogi_1))
-    ] if j == 2 else
+    ] if j == 0 else
     [
         [cykl_nogi_2[i][1] * np.sin(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_2[i][1] * np.cos(nachylenia_nog_do_bokow_platformy_pajaka[j]),
@@ -190,13 +230,13 @@ cykle_nog = np.array([
          cykl_nogi_3[i][1] * np.cos(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_3[i][2]]
         for i in range(len(cykl_nogi_3))
-    ] if j == 0 else
+    ] if j == 2 else
     [
         [cykl_nogi_4[i][1] * np.sin(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_4[i][1] * np.cos(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_4[i][2]]
         for i in range(len(cykl_nogi_4))
-    ] if j == 3 else
+    ] if j == 5 else
     [
         [cykl_nogi_5[i][1] * np.sin(nachylenia_nog_do_bokow_platformy_pajaka[j]),
          cykl_nogi_5[i][1] * np.cos(nachylenia_nog_do_bokow_platformy_pajaka[j]),
@@ -288,9 +328,12 @@ ax = fig.add_subplot(111, projection='3d')
 ax.set_xlim([-15, 15])
 ax.set_ylim([-15, 15])
 ax.set_zlim([-15, 15])
+#ax.view_init(elev=90, azim=270)
 
 lines = [[ax.plot([], [], [], 'ro-')[0], ax.plot([], [], [], 'go-')[0], ax.plot([], [], [], 'bo-')[0]] for _ in range(6)]
 ani = animation.FuncAnimation(fig, update, frames=len(cykl_nogi_1), fargs=(lines, positions), interval=20, blit=False)
 plt.show()
 
 #todo: poprawić początek ruchu, bo się nieprawidłowo rozpoczyna
+
+ani.save('hexapod.gif', writer='imagemagick', fps=30)
