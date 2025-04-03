@@ -33,7 +33,7 @@
   <link name="world"/>
 
   <!-- World fixed joint-->
-  <joint name="$(arg prefix)world_fixed" type="fixed">
+  <joint name="$(arg prefix)world_floating" type="fixed">
     <origin xyz="0 0 1" rpy="0 0 0"/>
     <parent link="world"/>
     <child link="$(arg prefix)link1"/>
