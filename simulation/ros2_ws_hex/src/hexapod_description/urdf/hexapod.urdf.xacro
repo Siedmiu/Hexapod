@@ -30,13 +30,13 @@
   </gazebo>
 
   <!-- World -->
-  <link name="world"/>
+  <!-- <link name="world"/> -->
 
-  <!-- World fixed joint-->
-  <joint name="$(arg prefix)world_floating" type="fixed">
+  <!-- World fixed joint -->
+  <!-- <joint name="$(arg prefix)world_floating" type="fixed">
     <origin xyz="0 0 1" rpy="0 0 0"/>
     <parent link="world"/>
     <child link="$(arg prefix)link1"/>
-  </joint>
+  </joint> -->
 
 </robot>

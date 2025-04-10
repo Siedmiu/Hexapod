@@ -107,7 +107,7 @@ def generate_launch_description():
                    '-P', '0.0',
                    '-Y', '0.0',
                    '-name', 'om',
-                   '-allow_renaming', 'true'
+                   '-allow_renaming', 'true',
                    '-use_sim', 'true'],
     )
 

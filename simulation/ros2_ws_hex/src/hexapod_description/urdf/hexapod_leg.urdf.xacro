@@ -17,7 +17,7 @@
 
 
 <!-- PLATFORMA -->
- 
+      
      <link name="${prefix}link1">
        <visual>
          <origin xyz="-0.001140 0.000016 -0.002812" rpy="0 0 0"/>
@@ -30,7 +30,7 @@
        </visual>
  
        <collision>
-         <origin xyz="0 0 0" rpy="0 0 0"/>
+         <origin xyz="-0.001140 0.000016 -0.002812" rpy="0 0 0"/>
          <geometry>
            <mesh filename="${meshes_file_direction}/platform.stl" scale="1.0 1.0 1.0"/>
          </geometry>
@@ -96,8 +96,8 @@
        <parent link="${prefix}link2_1"/>
        <child link="${prefix}link3_1"/>
        <origin xyz="-0.018864	0.024671	-0.020002" rpy="0 0 0"/>
-       <axis xyz="0.6074290528 0.794374 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <axis xyz="-0.6074290528 -0.794374 0"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -137,8 +137,8 @@
        <parent link="${prefix}link3_1"/>
        <child link="${prefix}link4_1"/>
        <origin xyz="-0.054636	0.071451	0.00505" rpy="0 0 0"/>
-       <axis xyz="0.6074290528 0.794374 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <axis xyz="-0.6074290528 -0.794374 0"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -232,7 +232,7 @@
        <child link="${prefix}link3_2"/>
        <origin xyz="0.0	0.031057	-0.020002" rpy="0 0 0"/>
        <axis xyz="-1 0 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -273,7 +273,7 @@
        <child link="${prefix}link4_2"/>
        <origin xyz="0.0	0.089946	0.00505" rpy="0 0 0"/>
        <axis xyz="-1 0 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -364,7 +364,7 @@
        <child link="${prefix}link3_3"/>
        <origin xyz="0.018864	0.024671	-0.020002" rpy="0 0 0"/>
        <axis xyz="-0.794374 0.6074290528 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -405,7 +405,7 @@
        <child link="${prefix}link4_3"/>
        <origin xyz="0.054636	0.071451	0.00505" rpy="0 0 0"/>
        <axis xyz="-0.794374 0.6074290528 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -493,7 +493,7 @@
        <child link="${prefix}link3_4"/>
        <origin xyz="0.018864	-0.024671	-0.020002" rpy="0 0 0"/>
        <axis xyz="0.6074290528 0.794374 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -534,7 +534,7 @@
        <child link="${prefix}link4_4"/>
        <origin xyz="0.054636	-0.071451	0.00505" rpy="0 0 0"/>
        <axis xyz="0.6074290528 0.794374 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -625,7 +625,7 @@
        <child link="${prefix}link3"/>
        <origin xyz="0.0	-0.031057	-0.020002" rpy="0 0 0"/>
        <axis xyz="1 0 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -666,7 +666,7 @@
        <child link="${prefix}link4"/>
        <origin xyz="0.0	-0.089946	0.00505" rpy="0 0 0"/>
        <axis xyz="1 0 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -757,7 +757,7 @@
        <child link="${prefix}link3_6"/>
        <origin xyz="-0.018864	-0.024671	-0.020002" rpy="0 0 0"/>
        <axis xyz="0.794374 -0.6074290528 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="-0.261799388" upper="1.308996939"/>
        <dynamics damping="0.1"/>
      </joint>
  
@@ -798,7 +798,7 @@
        <child link="${prefix}link4_6"/>
        <origin xyz="-0.054636	-0.071451	0.00505" rpy="0 0 0"/>
        <axis xyz="0.794374 -0.6074290528 0"/>
-       <limit effort="5.0" velocity="1.0" lower="-0.5236" upper="0.5236"/>
+       <limit effort="5.0" velocity="1.0" lower="0" upper="1.570796327"/>
        <dynamics damping="0.1"/>
      </joint>
  
