@@ -1,164 +1,236 @@
 #!/usr/bin/env python3
-#
-# Copyright 2024 ROBOTIS CO., LTD.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-# Author: Wonho Yoon, Sungho Woo
 
 import os
-import xacro
 from pathlib import Path
-from ament_index_python.packages import get_package_share_directory
 
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription
-from launch.actions import RegisterEventHandler, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, ExecuteProcess
+from launch.actions import IncludeLaunchDescription
+from launch.actions import RegisterEventHandler
+from launch.actions import SetEnvironmentVariable
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from launch_ros.substitutions import FindPackageShare
+import xacro
 
-def get_robot_model():
-    robot_model = os.getenv("ROBOT_MODEL", "om_x")
-    if robot_model not in ["om_x"]:
-        raise ValueError(f"Invalid ROBOT_MODEL: {robot_model}")
-    return robot_model
 
 def generate_launch_description():
-    # Launch Arguments
-    robot_model = get_robot_model()
-
-    # Ponieważ pracujemy tylko z om_x, uprościłem tę część
-    urdf_file = "hexapod"
-    # urdf_folder = "om_x"
-
-    open_manipulator_description_path = os.path.join(
-        get_package_share_directory('hexapod_description'))
-
-    open_manipulator_bringup_path = os.path.join(
-        get_package_share_directory('hex_gz'))
-
-    # Set gazebo sim resource path
+    # Pobieranie ścieżek do pakietów
+    hexapod_description_path = get_package_share_directory('hexapod_description')
+    hex_gz_path = get_package_share_directory('hex_gz')
+    
+    # Argumenty uruchomieniowe
+    use_sim_time = LaunchConfiguration('use_sim_time', default='true')
+    world = LaunchConfiguration('world', default='empty')
+    
+    # Deklaracja argumentów
+    declare_use_sim_time = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='true',
+        description='Use simulation clock if true'
+    )
+    
+    declare_world = DeclareLaunchArgument(
+        'world',
+        default_value='empty_ode',
+        description='Gazebo World file name'
+    )
+    
+    # Ustawienie ścieżki zasobów dla Gazebo
     gazebo_resource_path = SetEnvironmentVariable(
         name='GZ_SIM_RESOURCE_PATH',
         value=[
-            os.path.join(open_manipulator_bringup_path, 'worlds'), ':' +
-            str(Path(open_manipulator_description_path).parent.resolve())
-            ]
-        )
-
-    arguments = LaunchDescription([
-                DeclareLaunchArgument('world', default_value='empty_world',
-                          description='Gz sim World'),
-           ]
+            os.path.join(hex_gz_path, 'worlds'),
+            ':' + str(Path(hexapod_description_path).parent.resolve()),
+        ],
     )
 
+    # Uruchomienie Gazebo
     gazebo = IncludeLaunchDescription(
-                PythonLaunchDescriptionSource([os.path.join(
-                    get_package_share_directory('ros_gz_sim'), 'launch'), '/gz_sim.launch.py']),
-                launch_arguments=[
-                    ('gz_args', [LaunchConfiguration('world'),
-                                 '.sdf',
-                                 ' -v 1',
-                                 ' -r']
-                    )
-                ]
-             )
+        PythonLaunchDescriptionSource([
+            os.path.join(get_package_share_directory('ros_gz_sim'), 'launch'),
+            '/gz_sim.launch.py',
+        ]),
+        launch_arguments=[
+            ('gz_args', [world, '.sdf', ' -v 4', ' -r']),
+        ],
+    )
 
-    xacro_file = os.path.join(open_manipulator_description_path,
-                              "urdf",
-                              f"{urdf_file}.urdf.xacro")
+    # Przetwarzanie pliku XACRO
+    xacro_file = os.path.join(
+        hexapod_description_path,
+        'urdf',
+        'hexapod_ee.urdf.xacro',
+    )
 
-
-    doc = xacro.process_file(xacro_file, mappings={'use_sim' : 'true'})
-
+    # Parsowanie pliku XACRO z parametrem use_sim=true
+    doc = xacro.process_file(xacro_file, mappings={'use_sim': 'true', 'prefix': ''})
     robot_desc = doc.toprettyxml(indent='  ')
+    
+    # Parametry dla robot_state_publisher
+    params = {'robot_description': robot_desc, 'use_sim_time': use_sim_time}
 
-    params = {'robot_description': robot_desc}
-
+    # Uruchomienie robot_state_publisher
     node_robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
-        parameters=[params]
+        parameters=[params],
     )
 
-    gz_spawn_entity = Node(
-        package='ros_gz_sim',
-        executable='create',
-        output='screen',
-        arguments=['-string', robot_desc,
-                   '-x', '0.0',
-                   '-y', '0.0',
-                   '-z', '0.0',
-                   '-R', '0.0',
-                   '-P', '0.0',
-                   '-Y', '0.0',
-                   '-name', 'om',
-                   '-allow_renaming', 'true',
-                   '-use_sim', 'true'],
-    )
-
-    load_joint_state_controller = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
-             'joint_state_broadcaster'],
-        output='screen'
-    )
-
-    load_arm_controller = ExecuteProcess(
-        cmd=['ros2', 'control', 'load_controller', '--set-state', 'active',
-             'arm_controller'],
-        output='screen'
-    )
-
-
+    # Most do synchronizacji czasu ROS z Gazebo
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
-        output='screen'
+        output='screen',
     )
 
-    rviz_config_file = os.path.join(open_manipulator_description_path, 'rviz', 'hexapod.rviz')
-
-    rviz = Node(
-        package="rviz2",
-        executable="rviz2",
-        name="rviz2",
-        output="log",
-        arguments=["-d", rviz_config_file],
+    # Spawning modelu w Gazebo
+    gz_spawn_entity = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=[
+            '-string', robot_desc,
+            '-name', 'hexapod',
+            '-x', '0.0',
+            '-y', '0.0',
+            '-z', '0.2',  # Lekko nad ziemią, aby uniknąć początkowej kolizji
+            '-R', '0.0',
+            '-P', '0.0',
+            '-Y', '0.0',
+            '-allow_renaming', 'true',
+        ],
     )
 
-    return LaunchDescription([
+    # Dodanie krótkiej pauzy przed ładowaniem kontrolerów
+    initial_pause = ExecuteProcess(
+        cmd=['sleep', '5.0'],
+        output='screen',
+    )
+
+    # Ładowanie joint_state_broadcaster
+    load_joint_state_broadcaster = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'joint_state_broadcaster',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+
+    # Ładowanie i aktywacja kontrolerów nóg
+    load_leg1_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg1_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    load_leg2_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg2_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    load_leg3_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg3_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    load_leg4_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg4_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    load_leg5_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg5_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    load_leg6_controller = ExecuteProcess(
+        cmd=[
+            'ros2', 'control', 'load_controller', 
+            'leg6_controller',
+            '--set-state', 'active',
+        ],
+        output='screen',
+    )
+    
+    # Node do publikowania początkowych pozycji stawów (z pliku YAML)
+    initial_positions_publisher = Node(
+        package='hex_gz',
+        executable='initial_positions_publisher.py',
+        name='initial_positions_publisher',
+        output='screen',
+    )
+
+    # Tworzenie sekwencji uruchomienia
+    launch_sequence = [
+        gazebo_resource_path,
+        declare_use_sim_time,
+        declare_world,
+        gazebo,
+        bridge,
+        node_robot_state_publisher,
+        gz_spawn_entity,
+    ]
+    
+    # Rejestracja zdarzenia do ładowania joint_state_broadcaster z opóźnieniem
+    launch_sequence.append(
         RegisterEventHandler(
             event_handler=OnProcessExit(
                 target_action=gz_spawn_entity,
-                on_exit=[load_joint_state_controller],
+                on_exit=[initial_pause, load_joint_state_broadcaster],
             )
-        ),
+        )
+    )
+    
+    # Rejestracja zdarzenia do ładowania kontrolerów nóg po załadowaniu joint_state_broadcaster
+    launch_sequence.append(
         RegisterEventHandler(
             event_handler=OnProcessExit(
-               target_action=load_joint_state_controller,
-               on_exit=[load_arm_controller], 
+                target_action=load_joint_state_broadcaster,
+                on_exit=[
+                    load_leg1_controller,
+                    load_leg2_controller,
+                    load_leg3_controller,
+                    load_leg4_controller,
+                    load_leg5_controller,
+                    load_leg6_controller
+                ],
             )
-        ),
-        bridge,
-        gazebo_resource_path,
-        arguments,
-        gazebo,
-        node_robot_state_publisher,
-        gz_spawn_entity,
-        #rviz
-    ])
+        )
+    )
+    
+    # Rejestracja zdarzenia do uruchomienia node'a pozycji początkowych po załadowaniu wszystkich kontrolerów
+    launch_sequence.append(
+        RegisterEventHandler(
+            event_handler=OnProcessExit(
+                target_action=load_leg6_controller,  # Czekamy na załadowanie ostatniego kontrolera
+                on_exit=[initial_positions_publisher],
+            )
+        )
+    )
+    
+    return LaunchDescription(launch_sequence)
