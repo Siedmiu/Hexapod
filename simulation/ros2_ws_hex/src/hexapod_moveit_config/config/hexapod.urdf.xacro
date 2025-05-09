@@ -1,14 +1,6 @@
 <?xml version="1.0"?>
-<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="hexapod">
-    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
-
-    <!-- Import hexapod urdf file -->
+<robot name="hexapod" xmlns:xacro="http://ros.org/wiki/xacro">
+    <xacro:arg name="use_gazebo" default="false" />
     <xacro:include filename="$(find hexapod_description)/urdf/hexapod_ee.urdf.xacro" />
-
-    <!-- Import control_xacro -->
-    <xacro:include filename="hexapod.ros2_control.xacro" />
-
-
-    <xacro:hexapod_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
-
+    <xacro:hexapod_ee use_sim="true" prefix="" use_gazebo="$(arg use_gazebo)"/>
 </robot>
